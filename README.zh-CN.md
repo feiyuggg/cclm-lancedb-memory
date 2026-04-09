@@ -2,7 +2,7 @@
 
 轻量级 MCP (Model Context Protocol) 服务器，为 Claude Code 提供基于 LanceDB + 嵌入模型的持久化记忆能力。同时支持 **Ollama 本地模型** 和 **外部嵌入 API**（OpenAI、Azure OpenAI 等），通过 OpenAI 兼容接口统一调用。
 
-> [English](README.md) | 中文 | [飞书文档](https://mi.feishu.cn/wiki/CcHbwAk5cic0qQkzCB6cpyzcnYP)
+> [English](README.md) | 中文
 
 ## 功能特性
 
@@ -65,7 +65,7 @@
 ### 1. 克隆并构建
 
 ```bash
-git clone https://git.n.xiaomi.com/gudaiping/cclm-lancedb-memory.git
+git clone https://github.com/feiyuggg/cclm-lancedb-memory.git
 cd cclm-lancedb-memory
 npm install
 npm run build
@@ -435,90 +435,6 @@ LanceDB 以多文件形式存储数据：
 - `memories.lance/` - 主数据目录
 - 向量索引文件
 - FTS 全文索引文件
-
-## CCLM SessionStart Hook
-
-为 Claude Code 添加 SessionStart Hook，每次新会话自动显示记忆系统状态。
-
-### Hook 脚本
-
-`hooks/cclm-session-start.sh` — 在新会话启动时运行，显示 CCLM 记忆系统就绪提示和可用命令。
-
-### 安装步骤
-
-**第一步：复制 Hook 脚本和 Skill**
-
-```bash
-# 复制 Skill 到 Claude Code skills 目录
-cp -r skills/cclm-memory/ ~/.claude/skills/
-
-# 复制 Hook 脚本到 Claude Code hooks 目录
-cp hooks/cclm-session-start.sh ~/.claude/hooks/
-
-# 重要：授予执行权限
-chmod +x ~/.claude/hooks/cclm-session-start.sh
-```
-
-**第二步：在 settings.json 中注册 Hook**
-
-在 `~/.claude/settings.json` 中添加 `SessionStart` Hook（必须使用绝对路径，不能用 `$HOME` 或 `~`）：
-
-```json
-{
-  "hooks": {
-    "SessionStart": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "/home/YOUR_USER/.claude/hooks/cclm-session-start.sh"
-          }
-        ]
-      }
-    ]
-  }
-}
-```
-
-> **注意：** 将 `/home/YOUR_USER` 替换为你的实际 home 目录路径。
-
-### Hook 输出效果
-
-新会话启动时显示：
-
-```
-========================================
-CCLM Memory System Ready
-========================================
-
-Available commands:
-
-  Store:   mcp__cclm__memory_store(...)
-  Recall:  mcp__cclm__memory_recall(...)
-  List:    mcp__cclm__memory_list(...)
-  Update:  mcp__cclm__memory_update(...)
-  Forget:  mcp__cclm__memory_forget(...)
-  Stats:   mcp__cclm__memory_stats()
-
-========================================
-```
-
-如果检测到工作目录，还会自动召回该项目的相关记忆。
-
-### 常见问题排查
-
-| 问题 | 原因 | 解决方法 |
-|------|------|----------|
-| `Permission denied` | 脚本缺少执行权限 | `chmod +x ~/.claude/hooks/cclm-session-start.sh` |
-| Hook 未触发 | 未在 `settings.json` 中注册 | 按上述步骤添加 `SessionStart` Hook 配置 |
-| 提示不显示 | 命令路径使用了 `$HOME` 或 `~` | 使用绝对路径（如 `/home/user/.claude/hooks/...`） |
-
-### 快速开始
-
-1. 按上述步骤完成安装
-2. 重启 Claude Code
-3. 新会话应显示 CCLM Memory System 就绪提示
-4. 尝试存储你的第一条记忆
 
 ## 许可证
 
