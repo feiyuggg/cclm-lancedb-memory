@@ -345,25 +345,41 @@ cp -r skills/cclm-memory/ ~/.claude/skills/
 
 # Copy hook script to Claude Code hooks directory
 cp hooks/cclm-session-start.sh ~/.claude/hooks/
+
+# IMPORTANT: Grant execute permission
+chmod +x ~/.claude/hooks/cclm-session-start.sh
 ```
 
-**Step 2: Update hooks config**
+**Step 2: Register hook in settings.json**
 
-Add to the `SessionStart` section in `~/.claude/hooks/hooks.json`:
+Add a `SessionStart` hook in `~/.claude/settings.json` (use absolute path, not `$HOME` or `~`):
 
 ```json
 {
-  "matcher": "*",
-  "hooks": [
-    {
-      "type": "command",
-      "command": "bash \"$HOME/.claude/hooks/cclm-session-start.sh\""
-    }
-  ]
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/home/YOUR_USER/.claude/hooks/cclm-session-start.sh"
+          }
+        ]
+      }
+    ]
+  }
 }
 ```
 
-Or add the same config to `hooks.SessionStart` in `~/.claude/settings.json`.
+> **Note:** Replace `/home/YOUR_USER` with your actual home directory path.
+
+### Troubleshooting
+
+| Issue | Cause | Fix |
+|-------|-------|-----|
+| `Permission denied` | Script missing execute permission | `chmod +x ~/.claude/hooks/cclm-session-start.sh` |
+| Hook not triggered | Not registered in `settings.json` | Add `SessionStart` hook config as shown above |
+| Prompt not showing | Using `$HOME` or `~` in command path | Use absolute path (e.g., `/home/user/.claude/hooks/...`) |
 
 ### Hook Output
 
