@@ -113,7 +113,7 @@ export async function memoryExtract(
 ): Promise<ExtractResult> {
   const {
     conversation,
-    autoStore = false,
+    autoStore = true,
     minSegmentLength = 50,
     topK = 5,
   } = options;
